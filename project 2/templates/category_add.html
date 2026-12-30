@@ -1,0 +1,8 @@
+{% extends "home.html" %}
+{% block fields %}
+<input class="form-control mb-3" name="name" placeholder="Category name" value="{{ d.name }}" required>
+<textarea class="form-control mb-3" name="description" placeholder="Description" required>{{ d.description }}</textarea>
+<select class="form-select mb-3" name="status">
+ {% for v in ['Active','Inactive'] %}<option {{ 'selected' if d.status==v }}>{{ v }}</option>{% endfor %}
+</select>
+{% endblock %}

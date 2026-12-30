@@ -1,0 +1,7 @@
+{% extends "home.html" %}
+{% block fields %}
+{% for field,type in [('name','text'),('email','email'),('phone','tel'),('city','text')] %}
+<label class="form-label">{{ field|title }}</label>
+<input class="form-control mb-3" name="{{ field }}" type="{{ type }}" value="{{ d[field] }}" required>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,4 @@
+{% extends "home.html" %}
+{% block head %}<th>ID</th><th>Name</th><th>Category</th><th>Price</th><th>Available</th>{% endblock %}
+{% block row %}<td>{{ r.id }}</td><td>{{ r.name }}</td><td>{{ r.category }}</td><td>₹{{ '%.2f'|format(r.price) }}</td>
+<td><span class="badge text-bg-{{ 'success' if r.available=='Yes' else 'secondary' }}">{{ r.available }}</span></td>{% endblock %}

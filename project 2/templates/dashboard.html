@@ -1,0 +1,28 @@
+{% extends "home.html" %}
+{% block content %}
+<h1>Analytics dashboard</h1>
+<div class="row g-3 mb-3">
+ {% for label,value in stats.items() %}
+ <div class="col-6 col-lg"><div class="panel tile"><div class="text-muted">{{ label }}</div><h2 data-count="{{ value }}">0</h2></div></div>
+ {% endfor %}
+</div>
+<div class="row g-3">
+ {% for id,label in [('daily','Revenue, last 7 days'),('status','Orders by status'),('category','Revenue by category'),('top','Top selling items')] %}
+ <div class="col-lg-6"><div class="panel"><h3 class="h5">{{ label }}</h3><div style="height:280px"><canvas id="{{ id }}"></canvas></div></div></div>
+ {% endfor %}
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+const data={{ charts|tojson }}, colors=['#e23e3e','#ffb100','#2f9e6e','#5b3f8c','#2d8fd5'];
+const types={daily:'line',status:'doughnut',category:'bar',top:'bar'};
+for(const [id,type] of Object.entries(types)){
+ new Chart(document.getElementById(id),{type,data:{labels:data[id][0],datasets:[{data:data[id][1],
+  backgroundColor:type==='line'?'#e23e3e':colors,borderColor:type==='line'?'#e23e3e':'#fff',tension:.35}]},
+  options:{maintainAspectRatio:false,indexAxis:id==='top'?'y':'x',plugins:{legend:{display:type==='doughnut'}}}});
+}
+document.querySelectorAll('[data-count]').forEach(el=>{let n=0;const end=+el.dataset.count;
+ const t=setInterval(()=>{n=Math.min(end,n+Math.ceil(end/40));el.textContent=n;if(n>=end)clearInterval(t);},25);});
+</script>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "home.html" %}
+{% block content %}
+<canvas id="bg" class="position-fixed top-0 start-0" style="z-index:-1"></canvas>
+<div class="panel mx-auto mt-5 shadow" style="max-width:380px">
+ <h2>Log in</h2>
+ <form method="post">
+  <input type="hidden" name="csrf" value="{{ session.csrf }}">
+  <input class="form-control mb-3" name="username" placeholder="Username" required>
+  <input class="form-control mb-3" name="password" type="password" placeholder="Password" required>
+  <button class="btn btn-food w-100">Log in</button>
+ </form>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const scene=new THREE.Scene(), cam=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,100); cam.position.z=12;
+const ren=new THREE.WebGLRenderer({canvas:document.getElementById('bg'),alpha:true,antialias:true}); ren.setSize(innerWidth,innerHeight);
+const items=[...Array(25)].map((_,i)=>{const m=new THREE.Mesh(new THREE.TorusGeometry(.5,.22,12,32),
+ new THREE.MeshNormalMaterial()); m.position.set(Math.random()*24-12,Math.random()*14-7,Math.random()*-8); scene.add(m); return m;});
+(function loop(){requestAnimationFrame(loop);items.forEach(m=>{m.rotation.x+=.008;m.rotation.y+=.01;});ren.render(scene,cam);})();
+</script>
+{% endblock %}

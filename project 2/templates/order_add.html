@@ -1,0 +1,17 @@
+{% extends "home.html" %}
+{% block fields %}
+<label class="form-label">Customer</label>
+<select class="form-select mb-3" name="customer_id">
+ {% for c in customers %}<option value="{{ c.id }}" {{ 'selected' if d.customer_id|string==c.id|string }}>{{ c.name }}</option>{% endfor %}
+</select>
+<label class="form-label">Food item</label>
+<select class="form-select mb-3" name="food_id">
+ {% for x in foods %}<option value="{{ x.id }}" {{ 'selected' if d.food_id|string==x.id|string }}>{{ x.name }} (₹{{ x.price }})</option>{% endfor %}
+</select>
+<label class="form-label">Quantity</label>
+<input class="form-control mb-3" name="quantity" type="number" min="1" max="100" value="{{ d.quantity or 1 }}" required>
+<label class="form-label">Status</label>
+<select class="form-select mb-3" name="status">
+ {% for s in statuses %}<option {{ 'selected' if d.status==s }}>{{ s }}</option>{% endfor %}
+</select>
+{% endblock %}

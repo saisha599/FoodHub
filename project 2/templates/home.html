@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}FoodHub{% endblock %}</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+body{background:#f4f6fb;min-height:100vh}
+h1,h2,h3,.navbar-brand{font-family:'Baloo 2',system-ui}
+.navbar{background:#2b1b3d}
+.btn-food{background:#e23e3e;color:#fff}.btn-food:hover{background:#bd2b2b;color:#fff}
+.panel{background:#fff;border-radius:16px;border-top:4px solid #ffb100;padding:1.25rem}
+.tile{transition:transform .25s}.tile:hover{transform:translateY(-6px)}
+main{animation:rise .5s ease-out}
+tbody tr{animation:rise .4s ease-out both}
+tbody tr:nth-child(2){animation-delay:.06s}tbody tr:nth-child(3){animation-delay:.12s}
+tbody tr:nth-child(4){animation-delay:.18s}tbody tr:nth-child(5){animation-delay:.24s}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark">
+ <div class="container">
+  <a class="navbar-brand" href="{{ url_for('index') }}">🍔 FoodHub</a>
+  <button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#nav"><span class="navbar-toggler-icon"></span></button>
+  <div class="collapse navbar-collapse" id="nav">
+  {% if session.user %}
+   <ul class="navbar-nav me-auto">
+    <li><a class="nav-link" href="{{ url_for('home') }}">Home</a></li>
+    <li><a class="nav-link" href="{{ url_for('dashboard') }}">Dashboard</a></li>
+    {% for k,label in [('food','Food'),('category','Categories'),('customer','Customers'),('order','Orders')] %}
+    <li><a class="nav-link {{ 'active' if kind==k }}" href="{{ url_for('view', kind=k) }}">{{ label }}</a></li>
+    {% endfor %}
+   </ul>
+   <span class="badge text-bg-warning me-2">{{ session.user }} ({{ session.role }})</span>
+   <form method="post" action="{{ url_for('logout') }}">
+    <input type="hidden" name="csrf" value="{{ session.csrf }}">
+    <button class="btn btn-sm btn-outline-light">Log out</button>
+   </form>
+  {% else %}
+   <a class="btn btn-sm btn-warning ms-auto" href="{{ url_for('login') }}">Log in</a>
+  {% endif %}
+  </div>
+ </div>
+</nav>
+<main class="container py-4">
+{% for cat,msg in get_flashed_messages(with_categories=true) %}
+ <div class="alert alert-{{ cat }} alert-dismissible fade show">{{ msg }}<button class="btn-close" data-bs-dismiss="alert"></button></div>
+{% endfor %}
+{% block content %}
+ {% if rows is defined %}
+  <div class="d-flex justify-content-between align-items-center mb-3">
+   <h1>{{ kind|title }} records <small class="fs-6 text-muted">{{ total }} found</small></h1>
+   {% if can_edit(kind) %}<a class="btn btn-food" href="{{ url_for('form', kind=kind) }}">Add {{ kind }}</a>{% endif %}
+  </div>
+  <form class="row g-2 mb-3">
+   <div class="col-md-6"><input class="form-control" name="q" value="{{ q }}" placeholder="Search"></div>
+   <div class="col-md-4"><select class="form-select" name="f"><option value="">All</option>
+    {% for v,label in filters %}<option value="{{ v }}" {{ 'selected' if f==v|string }}>{{ label }}</option>{% endfor %}
+   </select></div>
+   <div class="col-md-2 d-grid"><button class="btn btn-dark">Search</button></div>
+  </form>
+  <div class="panel table-responsive">
+   <table class="table table-hover align-middle mb-0">
+    <thead><tr>{% block head %}{% endblock %}{% if can_edit(kind) %}<th class="text-end">Actions</th>{% endif %}</tr></thead>
+    <tbody>
+    {% for r in rows %}
+     <tr>{% block row scoped %}{% endblock %}
+     {% if can_edit(kind) %}<td class="text-end text-nowrap">
+       <a class="btn btn-sm btn-outline-primary" href="{{ url_for('form', kind=kind, id=r.id) }}">Edit</a>
+       <form class="d-inline" method="post" action="{{ url_for('delete', kind=kind, id=r.id) }}" onsubmit="return confirm('Delete this record?')">
+        <input type="hidden" name="csrf" value="{{ session.csrf }}"><button class="btn btn-sm btn-outline-danger">Delete</button>
+       </form></td>{% endif %}
+     </tr>
+    {% else %}<tr><td colspan="7" class="text-center text-muted">No records match. Try another search.</td></tr>
+    {% endfor %}
+    </tbody>
+   </table>
+  </div>
+  <ul class="pagination justify-content-center mt-3">
+   {% for n in range(1, pages+1) %}
+   <li class="page-item {{ 'active' if n==page }}"><a class="page-link" href="{{ url_for('view', kind=kind, q=q, f=f, page=n) }}">{{ n }}</a></li>
+   {% endfor %}
+  </ul>
+ {% elif kind %}
+  <div class="panel mx-auto" style="max-width:560px">
+   <h2>{{ 'Edit' if id else 'Add' }} {{ kind }}</h2>
+   <form method="post">
+    <input type="hidden" name="csrf" value="{{ session.csrf }}">
+    {% block fields %}{% endblock %}
+    <button class="btn btn-food">Save {{ kind }}</button>
+    <a class="btn btn-link" href="{{ url_for('view', kind=kind) }}">Cancel</a>
+   </form>
+  </div>
+ {% else %}
+  <h1>Welcome, {{ session.user }}</h1>
+  <div class="row g-3">
+   {% for k,icon in [('food','🍕'),('category','🗂️'),('customer','👥'),('order','🧾')] %}
+   <div class="col-6 col-lg-3"><a class="panel tile d-block text-center text-decoration-none text-dark" href="{{ url_for('view', kind=k) }}">
+    <div class="display-4">{{ icon }}</div><h3 class="h5">{{ k|title }}</h3></a></div>
+   {% endfor %}
+  </div>
+ {% endif %}
+{% endblock %}
+</main>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

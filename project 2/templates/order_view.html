@@ -1,0 +1,5 @@
+{% extends "home.html" %}
+{% block head %}<th>ID</th><th>Customer</th><th>Item (qty)</th><th>Total</th><th>Status</th><th>Date</th>{% endblock %}
+{% block row %}<td>{{ r.id }}</td><td>{{ r.customer }}</td><td>{{ r.food }} × {{ r.quantity }}</td><td>₹{{ '%.2f'|format(r.total) }}</td>
+<td><span class="badge text-bg-{{ {'Pending':'warning','Preparing':'info','Delivered':'success'}.get(r.status,'danger') }}">{{ r.status }}</span></td>
+<td>{{ r.created_at }}</td>{% endblock %}
